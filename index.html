@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+<meta
+    name="theme-color"
+    content="#27ae60">
+
+<title>
+
+    FinanceBook V3.2
+
+</title>
+
+<link
+    rel="stylesheet"
+    href="style.css">
+
+<link
+    rel="manifest"
+    href="manifest.json">
+
+<link
+    rel="icon"
+    href="images/favicon.ico">
+
+<script src="config.js"></script>
+
+<script src="database.js"></script>
+
+</head>
+
+<body>
+
+<!-- ==========================
+     首页
+========================== -->
+
+<div id="homePage">
+
+    <!-- 顶部 -->
+
+    <header class="header">
+
+        <div class="header-left">
+
+            <h1>
+
+                FinanceBook
+
+            </h1>
+
+
+        </div>
+
+        <div class="header-right">
+
+            <p id="today"></p >
+
+        </div>
+
+    </header>
+
+    <!-- 三余额 -->
+
+    <section class="card-box">
+
+        <div class="card cash">
+
+            <h3>
+
+                💵 现金余额
+
+            </h3>
+
+            <h2 id="cash">
+
+                GH₵0.00
+
+            </h2>
+
+        </div>
+
+        <div class="card momo">
+
+            <h3>
+
+                📱 MoMo余额
+
+            </h3>
+
+            <h2 id="momo">
+
+                GH₵0.00
+
+            </h2>
+
+        </div>
+
+        <div class="card bank">
+
+            <h3>
+
+                🏦 银行余额
+
+            </h3>
+
+            <h2 id="bank">
+
+                GH₵0.00
+
+            </h2>
+
+        </div>
+
+    </section>
+
+    <!-- 今日、本月统计 -->
+
+    <section class="summary">
+
+        <div class="income">
+
+            <p>
+
+                今日收入
+
+            </p >
+
+            <h2 id="todayIncome">
+
+                GH₵0.00
+
+            </h2>
+
+        </div>
+
+        <div class="expense">
+
+            <p>
+
+                今日支出
+
+            </p >
+
+            <h2 id="todayExpense">
+
+                GH₵0.00
+
+            </h2>
+
+        </div>
+
+        <div class="income">
+
+            <p>
+
+                本月收入
+
+            </p >
+
+            <h2 id="monthIncome">
+
+                GH₵0.00
+
+            </h2>
+
+        </div>
+
+        <div class="expense">
+
+            <p>
+
+                本月支出
+
+            </p >
+
+            <h2 id="monthExpense">
+
+                GH₵0.00
+
+            </h2>
+
+        </div>
+
+    </section>
+
+    <!-- 本月统计 -->
+
+    <section class="month-count">
+
+        <h3>
+
+            📊 本月记账
+
+        </h3>
+
+        <h2 id="monthCount">
+
+            0 笔
+
+        </h2>
+
+    </section>
+        <!-- 功能按钮 -->
+
+    <section class="buttons">
+
+        <button
+            id="incomeBtn"
+            onclick="showIncomeForm()">
+
+            ➕ 记收入
+
+        </button>
+
+        <button
+            id="expenseBtn"
+            onclick="showExpenseForm()">
+
+            ➖ 记支出
+
+        </button>
+
+        <button
+            id="withdrawBtn"
+            onclick="showWithdrawForm()">
+
+            💰 提现
+
+        </button>
+
+    </section>
+
+    <!-- 最近记录 -->
+
+    <section class="records">
+
+        <div class="title-row">
+
+            <h2>
+
+                📝 最近记录
+
+            </h2>
+
+        </div>
+
+        <table
+            id="recordTable"
+            class="list-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>日期</th>
+
+                    <th>类型</th>
+
+                    <th>账户</th>
+
+                    <th>金额</th>
+
+                    <th>备注</th>
+
+                    <th>操作</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="homeRecordList">
+
+                <tr>
+
+                    <td colspan="6">
+
+                        暂无记录
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</div>
+
+<!-- ==========================
+     收入 / 支出
+========================== -->
+
+<div
+    id="recordForm"
+    class="popup"
+    style="display:none;">
+
+    <div class="popup-box">
+
+        <h2 id="formTitle">
+
+            收入
+
+        </h2>
+
+        <label>
+
+            金额
+
+        </label>
+
+        <input
+            id="money"
+            type="number"
+            inputmode="decimal"
+            placeholder="请输入金额">
+
+      
+        <label>
+
+            账户
+
+        </label>
+
+        <select id="account">
+
+            <option value="现金">
+
+                💵 现金
+
+            </option>
+
+            <option value="MoMo">
+
+                📱 MoMo
+
+            </option>
+
+            <option value="银行">
+
+                🏦 银行
+
+            </option>
+
+        </select>
+
+        <label>
+
+            备注
+
+        </label>
+
+        <input
+            id="remark"
+            type="text"
+            maxlength="100"
+            placeholder="请输入备注">
+
+        <div class="popup-btn">
+
+            <button
+                onclick="saveRecord()">
+
+                保存
+
+            </button>
+
+            <button
+                onclick="closeForm()">
+
+                取消
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================
+     提现窗口
+========================== -->
+
+<div
+    id="withdrawForm"
+    class="popup"
+    style="display:none;">
+
+    <div class="popup-box">
+
+        <h2>
+
+            💰 提现
+
+        </h2>
+
+        <label>
+
+            提现来源
+
+        </label>
+
+        <select id="withdrawAccount">
+
+            <option value="MoMo">
+
+                📱 MoMo → 💵 现金
+
+            </option>
+
+            <option value="银行">
+
+                🏦 银行 → 💵 现金
+
+            </option>
+
+        </select>
+
+        <label>
+
+            提现金额
+
+        </label>
+
+        <input
+            id="withdrawMoney"
+            type="number"
+            inputmode="decimal"
+            placeholder="请输入提现金额">
+
+        <label>
+
+            备注
+
+        </label>
+
+        <input
+            id="withdrawRemark"
+            type="text"
+            maxlength="100"
+            placeholder="默认：提现到现金">
+
+        <div class="popup-btn">
+
+            <button
+                onclick="saveWithdraw()">
+
+                确认提现
+
+            </button>
+
+            <button
+                onclick="closeWithdraw()">
+
+                取消
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- ==========================
+     流水页面
+========================== -->
+
+<div
+    id="recordPage"
+    class="page"
+    style="display:none;">
+
+    <div class="page-header">
+
+        <h2>
+
+            📄 流水
+
+        </h2>
+
+        <p>
+
+            当前月份全部记录
+
+        </p>
+
+    </div>
+
+    <div class="month-count">
+
+        <h3>
+
+            本月流水统计
+
+        </h3>
+
+        <h2 id="recordCount">
+
+            0 笔
+
+        </h2>
+
+    </div>
+
+    <table class="list-table">
+
+        <thead>
+
+            <tr>
+
+                <th>日期</th>
+
+                <th>类型</th>
+
+                <th>账户</th>
+
+                <th>金额</th>
+
+                <th>备注</th>
+
+                <th>操作</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody id="recordPageList">
+
+            <tr>
+
+                <td colspan="6">
+
+                    暂无记录
+
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<!-- ==========================
+     账本页面
+========================== -->
+
+<div
+    id="bookPage"
+    class="page"
+    style="display:none;">
+
+    <div class="page-header">
+
+        <h2>
+
+            📚 账本
+
+        </h2>
+
+        <p>
+
+            按年月查询历史记录
+
+        </p>
+
+    </div>
+
+    <!-- 年月筛选 -->
+
+    <div class="filter-box">
+
+        <select
+            id="yearFilter"
+            onchange="filterBook()">
+
+        </select>
+
+        <select
+            id="monthFilter"
+            onchange="filterBook()">
+
+            <option value="">
+
+                全部月份
+
+            </option>
+
+            <option value="1">1月</option>
+            <option value="2">2月</option>
+            <option value="3">3月</option>
+            <option value="4">4月</option>
+            <option value="5">5月</option>
+            <option value="6">6月</option>
+            <option value="7">7月</option>
+            <option value="8">8月</option>
+            <option value="9">9月</option>
+            <option value="10">10月</option>
+            <option value="11">11月</option>
+            <option value="12">12月</option>
+
+        </select>
+
+    </div>
+
+    <!-- 搜索 -->
+
+    <div class="search-box">
+
+        <input
+            id="searchRemark"
+            type="text"
+            placeholder="输入备注搜索..."
+            onkeyup="filterBook()">
+
+    </div>
+
+    <!-- 类型筛选 -->
+
+    <div class="type-filter">
+
+        <button
+            class="active"
+            onclick="showBookType('全部')">
+
+            全部
+
+        </button>
+
+        <button
+            onclick="showBookType('收入')">
+
+            收入
+
+        </button>
+
+        <button
+            onclick="showBookType('支出')">
+
+            支出
+
+        </button>
+
+        <button
+            onclick="showBookType('提现')">
+
+            提现
+
+        </button>
+
+    </div>
+
+    <!-- 汇总 -->
+
+    <section class="summary">
+
+        <div class="income">
+
+            <p>
+
+                收入合计
+
+            </p>
+
+            <h2 id="bookIncome">
+
+                GH₵0.00
+
+            </h2>
+
+        </div>
+
+        <div class="expense">
+
+            <p>
+
+                支出合计
+
+            </p>
+
+            <h2 id="bookExpense">
+
+                GH₵0.00
+
+            </h2>
+
+        </div>
+
+    </section>
+
+    <div class="book-summary">
+
+        <div>
+
+            共
+
+            <span id="bookCount">
+
+                0
+
+            </span>
+
+            笔
+
+        </div>
+
+        <div>
+
+            合计
+
+            <span id="bookTotal">
+
+                GH₵0.00
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <table class="list-table">
+
+        <thead>
+
+            <tr>
+
+                <th>日期</th>
+
+                <th>类型</th>
+
+                <th>账户</th>
+
+                <th>金额</th>
+
+                <th>备注</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody id="bookList">
+
+            <tr>
+
+                <td colspan="5">
+
+                    暂无记录
+
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+<!-- ==========================
+     员工页面
+========================== -->
+
+<div
+    id="employeePage"
+    class="page"
+    style="display:none;">
+
+    <div class="page-header">
+
+        <h2>
+
+            👷 员工管理
+
+        </h2>
+
+        <p>
+
+            员工资料、工资、请假管理
+
+        </p>
+
+    </div>
+
+    <!-- 顶部切换 -->
+
+    <div class="employee-tabs">
+
+        <button
+            class="employee-tab active"
+            onclick="switchEmployeeTab('info')">
+
+            员工工资
+
+        </button>
+
+        <button
+            class="employee-tab"
+            onclick="switchEmployeeTab('record')">
+
+            工资记录
+
+        </button>
+
+    </div>
+
+    <!-- 员工列表 -->
+
+    <div
+        id="employeeCardList"
+        class="employee-card-list">
+
+        <div
+            class="employee-add-card"
+            onclick="showEmployeeModal()">
+
+            ＋
+
+        </div>
+
+    </div>
+
+    <!-- 内容 -->
+
+    <div
+        id="employeeContent"
+        class="employee-empty">
+
+        <div class="empty-icon">
+
+            👷
+
+        </div>
+
+        <div class="empty-title">
+
+            暂无员工
+
+        </div>
+
+        <div class="empty-desc">
+
+            点击上方【＋】新增员工
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================
+     设置页面
+========================== -->
+
+<div
+    id="settingPage"
+    class="page"
+    style="display:none;">
+
+    <div class="page-header">
+
+        <h2>
+
+            ⚙️ 设置
+
+        </h2>
+
+        <p>
+
+            系统与数据管理
+
+        </p>
+
+    </div>
+
+    <!-- 数据管理 -->
+
+    <div class="setting-group">
+
+        <h3>
+
+            📂 数据管理
+
+        </h3>
+
+        <button onclick="backupData()">
+
+            📤 数据备份
+
+        </button>
+
+        <button onclick="restoreData()">
+
+            📥 恢复数据
+
+        </button>
+
+        <button
+            class="danger-btn"
+            onclick="clearAllData()">
+
+            🗑 清空全部数据
+
+        </button>
+
+    </div>
+
+
+
+    <!-- 导出 -->
+
+    <div class="setting-group">
+
+        <h3>
+
+            📄 数据导出
+
+        </h3>
+
+        <button disabled>
+
+            📊 Excel（开发中）
+
+        </button>
+
+        <button disabled>
+
+            📑 PDF（开发中）
+
+        </button>
+
+    </div>
+
+    <!-- 外观 -->
+
+    <div class="setting-group">
+
+        <h3>
+
+            🎨 外观
+
+        </h3>
+
+        <button disabled>
+
+            🌙 深色模式
+
+        </button>
+
+        <button disabled>
+
+            🔠 字体大小
+
+        </button>
+
+    </div>
+
+    <!-- 关于 -->
+
+    <div class="setting-group">
+
+        <h3>
+
+            ℹ️ 关于
+
+        </h3>
+
+        <p>
+
+            FinanceBook Professional
+
+        </p>
+
+        <p>
+
+            Version 3.2
+
+        </p>
+
+        <p>
+
+            © 2026
+
+        </p>
+
+    </div>
+
+</div>
+<!-- ==========================
+     Toast 提示
+========================== -->
+
+<div
+    id="toast"
+    class="toast">
+
+    <span id="toastText">
+
+        操作成功
+
+    </span>
+
+</div>
+
+<!-- ==========================
+     删除确认
+========================== -->
+
+<div
+    id="deleteModal"
+    class="modal"
+    style="display:none;">
+
+    <div class="modal-box">
+
+        <h3>
+
+            🗑 删除确认
+
+        </h3>
+
+        <p>
+
+            确定删除这条记录吗？
+
+        </p>
+
+        <div class="modal-buttons">
+
+            <button
+                class="cancel-btn"
+                onclick="closeDeleteModal()">
+
+                取消
+
+            </button>
+
+            <button
+                class="delete-btn"
+                onclick="confirmDelete()">
+
+                删除
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================
+     撤销删除
+========================== -->
+
+<div
+    id="undoBar"
+    class="undo-bar"
+    style="display:none;">
+
+    <span>
+
+        ✅ 已删除一条记录
+
+    </span>
+
+    <button onclick="undoDelete()">
+
+        撤销
+
+    </button>
+
+</div>
+
+<!-- ==========================
+     Loading
+========================== -->
+
+<div
+    id="loading"
+    class="loading"
+    style="display:none;">
+
+    <div class="loading-box">
+
+        <div class="loading-circle"></div>
+
+        <p>
+
+            正在处理中...
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ==========================
+     底部导航
+========================== -->
+<nav class="bottom-nav">
+
+    <div
+        id="navBook"
+        class="nav-item"
+        onclick="showBookPage()">
+
+        <span>📚</span>
+
+        <p>账本</p>
+
+    </div>
+
+    <div
+        id="navRecord"
+        class="nav-item"
+        onclick="showRecordPage()">
+
+        <span>📄</span>
+
+        <p>流水</p>
+
+    </div>
+
+    <div
+        id="navHome"
+        class="nav-item active"
+        onclick="showHomePage()">
+
+        <span>🏠</span>
+
+        <p>首页</p>
+
+    </div>
+
+    <div
+        id="navEmployee"
+        class="nav-item"
+        onclick="showEmployeePage()">
+
+        <span>👷</span>
+
+        <p>员工</p>
+
+    </div>
+
+    <div
+        id="navSetting"
+        class="nav-item"
+        onclick="showSettingPage()">
+
+        <span>⚙️</span>
+
+        <p>设置</p>
+
+    </div>
+
+</nav</nav>
+<!-- ==========================
+     备注详情弹窗
+========================== -->
+
+<div
+    id="remarkModal"
+    class="modal"
+    style="display:none;">
+
+    <div class="modal-content">
+
+        <h2>
+
+            📝 备注详情
+
+        </h2>
+
+        <div
+            id="remarkContent"
+            class="remark-content">
+
+        </div>
+
+        <div class="modal-btn">
+
+            <button
+                class="save-btn"
+                onclick="closeRemarkModal()">
+
+                关闭
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================
+     新增员工
+========================== -->
+
+<div
+    id="employeeModal"
+    class="modal"
+    style="display:none;">
+
+    <div class="modal-content">
+
+        <h2>
+
+            👷 新增员工
+
+        </h2>
+
+        <label>
+
+            员工姓名
+
+        </label>
+
+        <input
+            id="employeeName"
+            type="text"
+            maxlength="30"
+            placeholder="请输入员工姓名">
+
+        <label>
+
+            基础工资（GH₵）
+
+        </label>
+
+        <input
+            id="employeeSalary"
+            type="number"
+            inputmode="decimal"
+            placeholder="请输入基础工资">
+
+        <label>
+
+            基础天数
+
+        </label>
+
+        <input
+            id="employeeDays"
+            type="number"
+            value="30"
+            placeholder="请输入基础天数">
+
+        <div class="modal-btn">
+
+            <button
+                class="cancel-btn"
+                onclick="closeEmployeeModal()">
+
+                取消
+
+            </button>
+
+            <button
+                class="save-btn"
+                onclick="saveEmployee()">
+
+                保存
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================
+     新增请假
+========================== -->
+
+<div
+    id="leaveModal"
+    class="modal"
+    style="display:none;">
+
+    <div class="modal-content">
+
+        <h2>
+
+            📝 新增请假
+
+        </h2>
+
+        <label>
+
+            请假日期
+
+        </label>
+
+        <input
+            id="leaveDate"
+            type="date">
+
+        <div class="modal-btn">
+
+            <button
+                class="cancel-btn"
+                onclick="closeLeaveModal()">
+
+                取消
+
+            </button>
+
+            <button
+                class="save-btn"
+                onclick="saveLeave()">
+
+                保存
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- ==========================
+     预支
+========================== -->
+
+<div
+    id="advanceModal"
+    class="modal"
+    style="display:none;">
+
+    <div class="modal-content">
+
+        <h2>💵 新增预支</h2>
+
+        <label>金额</label>
+
+        <input
+            id="advanceMoney"
+            type="number"
+            placeholder="请输入金额">
+
+      <label>日期</label>
+      <input
+        id="advanceDate"
+        type="date">
+        
+        <div class="modal-btn">
+
+            <button
+              class="cancel-btn"
+                onclick="closeAdvanceModal()">
+
+                取消
+
+            </button>
+
+            <button
+              class="save-btn"
+                onclick="saveAdvance()">
+
+                保存
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- ==========================
+     业绩
+========================== -->
+
+<div id="performanceModal" class="modal" style="display:none;">
+
+    <div class="modal-content">
+
+        <h3>新增业绩</h3>
+
+        <input
+    type="date"
+    id="performanceDate">
+
+<input
+    type="number"
+    id="performanceQty"
+    placeholder="件数">
+
+<input
+    type="number"
+    id="performancePrice"
+    step="0.01"
+    placeholder="单件价格（GH₵）">
+
+<div class="modal-btn">
+
+            <button
+                class="cancel-btn"
+                onclick="closePerformanceModal()">
+
+                取消
+
+            </button>
+
+            <button
+                class="save-btn"
+                onclick="savePerformance()">
+
+                保存
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- ==========================
+     通用确认弹窗
+========================== -->
+
+<div
+    id="confirmModal"
+    class="modal"
+    style="display:none;">
+
+    <div class="modal-content">
+
+        <h2 id="confirmTitle">
+
+            确认操作
+
+        </h2>
+
+        <p
+            id="confirmText"
+            style="text-align:center;margin:20px 0;">
+
+            是否继续？
+
+        </p>
+
+        <div class="modal-btn">
+
+            <button
+                class="cancel-btn"
+                onclick="closeConfirm()">
+
+                取消
+
+            </button>
+
+            <button
+                id="confirmOk"
+                class="save-btn">
+
+                确定
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+  <!-- ==========================
+     工资支付方式弹窗
+========================== -->
+
+<div id="salaryPayModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h2>💰 选择支付方式</h2>
+        
+        <label>支付账户</label>
+        <select id="salaryPayAccount">
+            <option value="现金">💵 现金</option>
+            <option value="MoMo">📱 MoMo</option>
+            <option value="银行">🏦 银行</option>
+        </select>
+
+        <div class="modal-btn">
+            <button class="cancel-btn" onclick="closeSalaryPayModal()">取消</button>
+            <button class="save-btn" onclick="confirmSalaryPay()">确认支付</button>
+        </div>
+    </div>
+</div>
+  
+<input
+    type="file"
+    id="restoreFile"
+    accept=".json"
+    style="display:none"
+    onchange="readBackupFile(event)">
+
+<script src="script.js"></script>
+
+<script>
+
+if("serviceWorker" in navigator){
+
+    navigator.serviceWorker
+        .register("service-worker.js")
+        .then(function(){
+
+            console.log("Service Worker 已注册");
+
+        })
+        .catch(function(error){
+
+            console.log(error);
+
+        });
+
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "FinanceBook V3.2",
+  "short_name": "FinanceBook",
+  "description": "个人财务与员工工资管理",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#27ae60",
+  "icons": [
+    {
+      "src": "images/favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}
