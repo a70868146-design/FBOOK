@@ -361,6 +361,33 @@
 
         </label>
 
+        <select
+            id="expenseRemarkSelect"
+            onchange="onExpenseRemarkChange()"
+            style="display:none;">
+
+            <option value="">选择支出类别</option>
+
+            <option value="生活">生活</option>
+
+            <option value="采购">采购</option>
+
+            <option value="车费">车费</option>
+
+            <option value="借支">借支</option>
+
+            <option value="话费">话费</option>
+
+            <option value="电费">电费</option>
+
+            <option value="税务">税务</option>
+
+            <option value="工资">工资</option>
+
+            <option value="其他">其他</option>
+
+        </select>
+
         <input
             id="remark"
             type="text"
@@ -423,6 +450,12 @@
             <option value="银行">
 
                 🏦 银行 → 💵 现金
+
+            </option>
+
+            <option value="国">
+
+                💵 现金 → 💵 国
 
             </option>
 
@@ -578,6 +611,30 @@
         </p>
 
     </div>
+
+    <!-- 顶部切换：账本 / 统计 -->
+
+    <div class="employee-tabs book-tabs">
+
+        <button
+            class="employee-tab active"
+            onclick="switchBookTab('book')">
+
+            📚 账本
+
+        </button>
+
+        <button
+            class="employee-tab"
+            onclick="switchBookTab('stats')">
+
+            📊 统计
+
+        </button>
+
+    </div>
+
+    <div id="bookContent">
 
     <!-- 年月筛选 -->
 
@@ -766,6 +823,127 @@
         </tbody>
 
     </table>
+
+    </div>
+
+    <!-- ==========================
+         统计视图（账本页内）
+    ========================== -->
+
+    <div
+        id="bookStatsContent"
+        style="display:none;">
+
+        <!-- 年月筛选 -->
+
+        <div class="filter-box">
+
+            <select
+                id="statsYearFilter"
+                onchange="loadStatsPage()">
+
+            </select>
+
+            <select
+                id="statsMonthFilter"
+                onchange="loadStatsPage()">
+
+                <option value="">
+
+                    全部月份
+
+                </option>
+
+                <option value="1">1月</option>
+
+                <option value="2">2月</option>
+
+                <option value="3">3月</option>
+
+                <option value="4">4月</option>
+
+                <option value="5">5月</option>
+
+                <option value="6">6月</option>
+
+                <option value="7">7月</option>
+
+                <option value="8">8月</option>
+
+                <option value="9">9月</option>
+
+                <option value="10">10月</option>
+
+                <option value="11">11月</option>
+
+                <option value="12">12月</option>
+
+            </select>
+
+        </div>
+
+        <!-- 收入 / 支出切换 -->
+
+        <div class="type-filter">
+
+            <button
+                class="active"
+                onclick="switchStatsType('支出')">
+
+                📉 支出统计
+
+            </button>
+
+            <button
+                onclick="switchStatsType('收入')">
+
+                📈 收入统计
+
+            </button>
+
+        </div>
+
+        <!-- 汇总 -->
+
+        <div class="book-summary">
+
+            <div>
+
+                共
+
+                <span id="statsCount">
+
+                    0
+
+                </span>
+
+                类
+
+            </div>
+
+            <div>
+
+                合计
+
+                <span id="statsTotal">
+
+                    GH₵0.00
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- 分类统计列表 -->
+
+        <div
+            id="statsList"
+            class="stats-list">
+
+        </div>
+
+    </div>
 
 </div>
 <!-- ==========================

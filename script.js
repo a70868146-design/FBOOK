@@ -428,6 +428,10 @@ function showIncomeForm() {
 
     document.getElementById("account").selectedIndex = 0;
 
+    const expSel = document.getElementById("expenseRemarkSelect");
+
+    if (expSel) expSel.style.display = "none";
+
     document.getElementById("recordForm").style.display = "flex";
 
 }
@@ -446,6 +450,16 @@ function showExpenseForm() {
 
     document.getElementById("account").selectedIndex = 0;
 
+    const expSel = document.getElementById("expenseRemarkSelect");
+
+    if (expSel) {
+
+        expSel.style.display = "block";
+
+        expSel.value = "";
+
+    }
+
     document.getElementById("recordForm").style.display = "flex";
 
 }
@@ -453,6 +467,24 @@ function showExpenseForm() {
 function closeForm() {
 
     document.getElementById("recordForm").style.display = "none";
+
+}
+
+// ===========================
+// 支出类别下拉选择
+// ===========================
+
+function onExpenseRemarkChange() {
+
+    const select = document.getElementById("expenseRemarkSelect");
+
+    const remark = document.getElementById("remark");
+
+    if (select && remark) {
+
+        remark.value = select.value;
+
+    }
 
 }
 
@@ -485,11 +517,29 @@ function saveRecord() {
 
     let remark = document.getElementById("remark").value.trim();
 
+    // 支出类别（下拉选择）
+    const expSel = document.getElementById("expenseRemarkSelect");
+
+    let category = "";
+
+    if (expSel && currentType === "支出") {
+
+        category = expSel.value;
+
+    }
+
     if (isNaN(money) || money <= 0) {
 
         showToast("请输入正确金额");
 
         return;
+
+    }
+
+    // 下拉已选但备注为空时（移动端 onchange 未触发兜底）
+    if (remark === "" && category) {
+
+        remark = category;
 
     }
 
@@ -588,7 +638,9 @@ function saveRecord() {
 
         money: money,
 
-        remark: remark
+        remark: remark,
+
+        category: category
 
     };
 
@@ -650,7 +702,7 @@ function saveWithdraw() {
 
     if (remark === "") {
 
-        remark = "提现到现金";
+        remark = account === "国" ? "现金转出" : "提现到现金";
 
     }
 
@@ -683,6 +735,20 @@ function saveWithdraw() {
         balance.bank -= money;
 
         balance.cash += money;
+
+    }
+
+    if (account === "国") {
+
+        if (balance.cash < money) {
+
+            showToast("现金余额不足");
+
+            return;
+
+        }
+
+        balance.cash -= money;
 
     }
 
@@ -1138,6 +1204,217 @@ function filterBook() {
 
 }
 // ===========================
+// 账本页：账本 / 统计 切换
+// ===========================
+
+let currentStatsType = "支出";
+
+function switchBookTab(tab) {
+
+    const tabs = document.querySelectorAll(".book-tabs .employee-tab");
+
+    tabs.forEach(function (t) {
+
+        t.classList.remove("active");
+
+    });
+
+    if (tab === "book") {
+
+        if (tabs.length > 0) tabs[0].classList.add("active");
+
+        document.getElementById("bookContent").style.display = "block";
+
+        document.getElementById("bookStatsContent").style.display = "none";
+
+        filterBook();
+
+    } else {
+
+        if (tabs.length > 1) tabs[1].classList.add("active");
+
+        document.getElementById("bookContent").style.display = "none";
+
+        document.getElementById("bookStatsContent").style.display = "block";
+
+        loadStatsPage();
+
+    }
+
+}
+
+// ===========================
+// 统计页：年份筛选
+// ===========================
+
+function loadStatsPage() {
+
+    updateStatsYearFilter();
+
+    renderStatsList();
+
+}
+
+function updateStatsYearFilter() {
+
+    const select = document.getElementById("statsYearFilter");
+
+    if (!select) return;
+
+    const years = [...new Set(records.map(item => item.date.substring(0, 4)))];
+
+    years.sort();
+
+    select.innerHTML = '<option value="">全部年份</option>';
+
+    years.forEach(function (year) {
+
+        select.innerHTML +=
+            '<option value="' + year + '">' + year + '年</option>';
+
+    });
+
+}
+
+// ===========================
+// 统计页：收入 / 支出 切换
+// ===========================
+
+function switchStatsType(type) {
+
+    currentStatsType = type;
+
+    const buttons =
+        document.querySelectorAll("#bookStatsContent .type-filter button");
+
+    buttons.forEach(function (btn) {
+
+        btn.classList.remove("active");
+
+        if (btn.innerText.indexOf(type) >= 0) {
+
+            btn.classList.add("active");
+
+        }
+
+    });
+
+    renderStatsList();
+
+}
+
+// ===========================
+// 统计页：分类统计渲染
+// ===========================
+
+function renderStatsList() {
+
+    const year =
+        document.getElementById("statsYearFilter").value;
+
+    const month =
+        document.getElementById("statsMonthFilter").value;
+
+    const listBox = document.getElementById("statsList");
+
+    if (!listBox) return;
+
+    // 固定类别：收入按账户，支出按类别
+    let categories = [];
+
+    if (currentStatsType === "收入") {
+
+        categories = ["现金", "MoMo", "银行"];
+
+    } else {
+
+        categories = ["生活", "采购", "车费", "借支", "话费", "电费", "税务", "工资", "其他"];
+
+    }
+
+    const map = {};
+
+    categories.forEach(function (c) {
+
+        map[c] = 0;
+
+    });
+
+    records.forEach(function (item) {
+
+        if (item.type !== currentStatsType) return;
+
+        if (year && !item.date.startsWith(year)) return;
+
+        if (month) {
+
+            const m = String(month).padStart(2, "0");
+
+            if (item.date.substring(5, 7) !== m) return;
+
+        }
+
+        if (currentStatsType === "收入") {
+
+            if (map[item.account] !== undefined) {
+
+                map[item.account] += item.money;
+
+            }
+
+        } else {
+
+            let key = "其他";
+
+            if (item.category && categories.indexOf(item.category) >= 0) {
+
+                key = item.category;
+
+            } else if (categories.indexOf(item.remark) >= 0) {
+
+                key = item.remark;
+
+            } else if (item.remark && item.remark.indexOf("工资结算") === 0) {
+
+                key = "工资";
+
+            }
+
+            map[key] += item.money;
+
+        }
+
+    });
+
+    let total = 0;
+
+    categories.forEach(function (key) {
+
+        total += map[key];
+
+    });
+
+    document.getElementById("statsCount").innerHTML = categories.length;
+
+    document.getElementById("statsTotal").innerHTML =
+        "GH₵" + total.toFixed(2);
+
+    let html = "";
+
+    categories.forEach(function (key) {
+
+        html +=
+            '<div class="stats-item">' +
+            '<span class="stats-name">' + key + '</span>' +
+            '<span class="stats-money">GH₵' + map[key].toFixed(2) + '</span>' +
+            '</div>';
+
+    });
+
+    listBox.innerHTML = html;
+
+}
+// ===========================
 // 编辑记录
 // ===========================
 
@@ -1171,6 +1448,42 @@ function editRecord(id) {
         record.type === "收入"
             ? "➕ 编辑收入"
             : "➖ 编辑支出";
+
+    const expSel = document.getElementById("expenseRemarkSelect");
+
+    if (expSel) {
+
+        if (record.type === "支出") {
+
+            const cats = ["生活", "采购", "车费", "借支", "话费", "电费", "税务", "工资", "其他"];
+
+            expSel.style.display = "block";
+
+            let cat = "";
+
+            if (record.category && cats.indexOf(record.category) >= 0) {
+
+                cat = record.category;
+
+            } else if (cats.indexOf(record.remark) >= 0) {
+
+                cat = record.remark;
+
+            } else if (record.remark && record.remark.indexOf("工资结算") === 0) {
+
+                cat = "工资";
+
+            }
+
+            expSel.value = cat;
+
+        } else {
+
+            expSel.style.display = "none";
+
+        }
+
+    }
 
     document.getElementById("recordForm").style.display = "flex";
 
@@ -1262,11 +1575,19 @@ if (deleteId === null) {
 
     if (record.type === "提现") {
 
-        balance.cash -= record.money;
+        if (record.account === "国") {
 
-        if (record.account === "MoMo") balance.momo += record.money;
+            balance.cash += record.money;
 
-        if (record.account === "银行") balance.bank += record.money;
+        } else {
+
+            balance.cash -= record.money;
+
+            if (record.account === "MoMo") balance.momo += record.money;
+
+            if (record.account === "银行") balance.bank += record.money;
+
+        }
 
     }
 
@@ -1352,11 +1673,19 @@ function undoDelete() {
 
     if (record.type === "提现") {
 
-        balance.cash += record.money;
+        if (record.account === "国") {
 
-        if (record.account === "MoMo") balance.momo -= record.money;
+            balance.cash -= record.money;
 
-        if (record.account === "银行") balance.bank -= record.money;
+        } else {
+
+            balance.cash += record.money;
+
+            if (record.account === "MoMo") balance.momo -= record.money;
+
+            if (record.account === "银行") balance.bank -= record.money;
+
+        }
 
     }
 
@@ -2463,7 +2792,8 @@ function confirmSalaryPay() {
         type: "支出",
         account: account,
         money: amount,
-        remark: "工资结算 - " + currentPayEmployeeName
+        remark: "工资结算 - " + currentPayEmployeeName,
+        category: "工资"
     });
 
     // 记录到工资记录（带完整信息）
