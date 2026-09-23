@@ -1379,7 +1379,7 @@ tbody tr:hover{
 
 }
 
-.delete-btn{
+.modal .delete-btn{
 
     flex:1;
 
@@ -1838,62 +1838,8 @@ tbody tr:hover{
 
 }
 
-/* ===========================
-   页面动画
-=========================== */
 
-.page,
 
-#homePage{
-
-    animation:fadePage .25s ease;
-
-}
-
-@keyframes fadePage{
-
-    from{
-
-        opacity:0;
-
-        transform:translateY(10px);
-
-    }
-
-    to{
-
-        opacity:1;
-
-        transform:translateY(0);
-
-    }
-
-}
-
-button{
-
-    transition:.2s;
-
-}
-
-button:active{
-
-    transform:scale(.96);
-
-}
-.employee-name{
-
-    text-align:center;
-
-    font-size:24px;
-
-    font-weight:bold;
-
-    margin-top:-20px;
-
-    margin-bottom:15px;
-
-}
 .employee-card-box .card{
 
     background:#fff;
@@ -1930,15 +1876,7 @@ button:active{
     margin-top:-35px;
 }
 
-.employee-name{
 
-    font-size:24px;
-    font-weight:bold;
-    text-align:center;
-
-    margin:0 0 15px 0;
-    line-height:1.2;
-}
 .edit-icon{
 
     float:right;
@@ -1956,33 +1894,24 @@ button:active{
     transform:scale(1.2);
 
 }
-<div class="module-title">
 
-    <span>📅 请假</span>
-
-    <button class="module-add"
-        onclick="showLeaveModal()">
-        ＋
-    </button>
-
-</div>
 .leave-item{
 
     display:flex;
 
-    justify-content:space-between;
-
     align-items:center;
 
-    height:42px;
+    justify-content:space-between;
 
-    padding:0 15px;
+    background:#f6faf6;
 
-    margin-bottom:8px;
+    padding:12px 16px;
 
-    border-radius:10px;
+    border-radius:12px;
 
-    background:#f8f8f8;
+    min-width:120px;
+
+    box-shadow:0 2px 6px rgba(0,0,0,.08);
 
 }
 
@@ -2091,25 +2020,7 @@ margin-top:10px;
 
 }
 
-.leave-item{
 
-display:flex;
-
-align-items:center;
-
-justify-content:space-between;
-
-background:#f6faf6;
-
-padding:12px 16px;
-
-border-radius:12px;
-
-min-width:120px;
-
-box-shadow:0 2px 6px rgba(0,0,0,.08);
-
-}
 
 .record-item span {
     flex: 1;
@@ -2161,16 +2072,7 @@ box-shadow:0 2px 6px rgba(0,0,0,.08);
     font-size: 18px;
 }
 
-.salary-actions button {
-    padding: 6px;
-    font-size: 12px;
-}
 
-.salary-actions button {
-    flex: 1;
-    padding: 8px;
-    font-size: 14px;
-}
 .salary-actions {
     display: flex;
     flex-direction: row;
@@ -2240,4 +2142,53 @@ box-shadow:0 2px 6px rgba(0,0,0,.08);
     text-align: center;
     color: #888;
     padding: 40px 0;
+}
+
+/* ===========================
+   流水页：汇总卡片 / 金额颜色
+=========================== */
+.flow-summary{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+.flow-summary > div{
+    flex:1;
+    background:#fff;
+    border-radius:14px;
+    padding:12px;
+    text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+.flow-summary p{
+    font-size:12px;
+    color:#888;
+    margin-bottom:6px;
+}
+.flow-summary h2{
+    font-size:17px;
+    font-weight:bold;
+    margin:0;
+}
+.flow-income h2{ color:#2ecc71; }
+.flow-expense h2{ color:#e74c3c; }
+.flow-withdraw h2{ color:#f39c12; }
+.money-income{ color:#2ecc71; font-weight:bold; }
+.money-expense{ color:#e74c3c; font-weight:bold; }
+.money-withdraw{ color:#f39c12; font-weight:bold; }
+
+/* ===========================
+   统计页：支出两列卡片
+=========================== */
+.stats-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+.stats-grid .stats-item{
+    background:#fff;
+    border-radius:12px;
+    border-bottom:none;
+    padding:12px 14px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
 }

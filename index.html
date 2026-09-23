@@ -316,6 +316,16 @@
 
         <label>
 
+            日期
+
+        </label>
+
+        <input
+            id="recordDate"
+            type="date">
+
+        <label>
+
             金额
 
         </label>
@@ -525,9 +535,122 @@
 
         <p>
 
-            当前月份全部记录
+            按年月查询流水记录
 
         </p>
+
+    </div>
+
+    <!-- 年月筛选 -->
+
+    <div class="filter-box">
+
+        <select
+            id="flowYearFilter"
+            onchange="loadRecordPage()">
+
+        </select>
+
+        <select
+            id="flowMonthFilter"
+            onchange="loadRecordPage()">
+
+            <option value="">
+
+                全部月份
+
+            </option>
+
+            <option value="1">1月</option>
+
+            <option value="2">2月</option>
+
+            <option value="3">3月</option>
+
+            <option value="4">4月</option>
+
+            <option value="5">5月</option>
+
+            <option value="6">6月</option>
+
+            <option value="7">7月</option>
+
+            <option value="8">8月</option>
+
+            <option value="9">9月</option>
+
+            <option value="10">10月</option>
+
+            <option value="11">11月</option>
+
+            <option value="12">12月</option>
+
+        </select>
+
+    </div>
+
+    <!-- 汇总 -->
+
+    <div class="flow-summary">
+
+        <div class="flow-income">
+
+            <p>收入</p>
+
+            <h2 id="flowIncome">GH₵0.00</h2>
+
+        </div>
+
+        <div class="flow-expense">
+
+            <p>支出</p>
+
+            <h2 id="flowExpense">GH₵0.00</h2>
+
+        </div>
+
+        <div class="flow-withdraw">
+
+            <p>提现</p>
+
+            <h2 id="flowWithdraw">GH₵0.00</h2>
+
+        </div>
+
+    </div>
+
+    <!-- 类型筛选 -->
+
+    <div class="type-filter">
+
+        <button
+            class="active"
+            onclick="showFlowType('全部')">
+
+            全部
+
+        </button>
+
+        <button
+            onclick="showFlowType('收入')">
+
+            收入
+
+        </button>
+
+        <button
+            onclick="showFlowType('支出')">
+
+            支出
+
+        </button>
+
+        <button
+            onclick="showFlowType('提现')">
+
+            提现
+
+        </button>
 
     </div>
 
@@ -535,7 +658,7 @@
 
         <h3>
 
-            本月流水统计
+            流水统计
 
         </h3>
 
@@ -1106,9 +1229,9 @@
 
         </h3>
 
-        <button disabled>
+        <button onclick="exportCSV()">
 
-            📊 Excel（开发中）
+            📊 导出 Excel（CSV）
 
         </button>
 
@@ -1344,7 +1467,7 @@
 
     </div>
 
-</nav</nav>
+</nav>
 <!-- ==========================
      备注详情弹窗
 ========================== -->

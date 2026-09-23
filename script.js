@@ -50,8 +50,6 @@ window.onload = function () {
 
     renderEmployeeCards();
 
-    loadSetting();
-
     showHomePage();
 
 };
@@ -141,15 +139,7 @@ function showToast(text) {
     }, 2000);
 
 }
-// ===========================
-// 设置页面初始化
-// ===========================
 
-function loadSetting() {
-
-    loadBalance();
-
-}
 
 // ===========================
 // 数据备份
@@ -166,6 +156,8 @@ function backupData() {
         records: records,
 
         employees: employees,
+
+        salaryRecords: salaryRecords,
 
         balance: balance
 
@@ -404,7 +396,7 @@ function showSettingPage() {
 
     document.getElementById("settingPage").style.display = "block";
 
-    loadSetting();
+    loadBalance();
 
     setActiveNav("navSetting");
 
@@ -414,6 +406,17 @@ function showSettingPage() {
 // 收入 / 支出窗口
 // ===========================
 
+function resetRecordDate() {
+
+    const now = new Date();
+
+    document.getElementById("recordDate").value =
+        now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
+
+}
+
 function showIncomeForm() {
 
     editId = null;
@@ -421,6 +424,8 @@ function showIncomeForm() {
     currentType = "收入";
 
     document.getElementById("formTitle").innerHTML = "➕ 记收入";
+
+    resetRecordDate();
 
     document.getElementById("money").value = "";
 
@@ -443,6 +448,8 @@ function showExpenseForm() {
     currentType = "支出";
 
     document.getElementById("formTitle").innerHTML = "➖ 记支出";
+
+    resetRecordDate();
 
     document.getElementById("money").value = "";
 
@@ -549,12 +556,19 @@ function saveRecord() {
 
     }
 
-    const now = new Date();
+    // 日期：默认今天，编辑时可修改（补记/调账）
+    let date = document.getElementById("recordDate").value;
 
-    const date =
-        now.getFullYear() + "-" +
-        String(now.getMonth() + 1).padStart(2, "0") + "-" +
-        String(now.getDate()).padStart(2, "0");
+    if (!date) {
+
+        const now = new Date();
+
+        date =
+            now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+            String(now.getDate()).padStart(2, "0");
+
+    }
 
     // ===========================
     // 编辑模式：先恢复旧记录对余额的影响
@@ -972,34 +986,127 @@ function loadHomeRecords() {
 
 }
 // ===========================
-// 当月流水
-// ===========================
+// 流水页：月份/类型筛选 + 汇总
+
+let currentFlowType = "全部";
+let flowInit = false;
+
+function showFlowType(type) {
+
+    currentFlowType = type;
+
+    document.querySelectorAll("#recordPage .type-filter button")
+        .forEach(function (btn) {
+
+            btn.classList.remove("active");
+
+            if (btn.innerText === type) {
+
+                btn.classList.add("active");
+
+            }
+
+        });
+
+    loadRecordPage();
+
+}
+
+function updateFlowYearFilter() {
+
+    const select = document.getElementById("flowYearFilter");
+
+    if (!select) return;
+
+    const prev = select.value;
+
+    const years = [...new Set(records.map(item => item.date.substring(0, 4)))];
+
+    years.sort();
+
+    let html = '<option value="">全部年份</option>';
+
+    years.forEach(function (year) {
+
+        html += '<option value="' + year + '">' + year + '年</option>';
+
+    });
+
+    select.innerHTML = html;
+
+    if (prev && years.indexOf(prev) >= 0) {
+
+        select.value = prev;
+
+    }
+
+}
 
 function loadRecordPage() {
+
     const tbody = document.getElementById("recordPageList");
+
     if (!tbody) return;
+
+    updateFlowYearFilter();
+
+    const yearSel = document.getElementById("flowYearFilter");
+
+    const monthSel = document.getElementById("flowMonthFilter");
+
+    // 首次进入默认当前年月
+    if (!flowInit) {
+
+        const now = new Date();
+
+        if (yearSel) yearSel.value = String(now.getFullYear());
+
+        if (monthSel) monthSel.value = String(now.getMonth() + 1);
+
+        flowInit = true;
+
+    }
+
+    const year = yearSel ? yearSel.value : "";
+
+    const month = monthSel ? monthSel.value : "";
 
     tbody.innerHTML = "";
 
-    const now = new Date();
-    const month = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    let count = 0;
 
-    const list = records.filter(function (item) {
-        return item.date.startsWith(month);
-    });
+    let incomeTotal = 0;
 
-    if (list.length === 0) {
-        tbody.innerHTML = `
-        <tr>
-            <td colspan="6">本月暂无记录</td>
-        </tr>
-        `;
-        return;
-    }
+    let expenseTotal = 0;
 
-    list.forEach(function (item) {
-        const shortRemark = item.remark.length > 2 
-            ? item.remark.substring(0, 2) + "…" 
+    let withdrawTotal = 0;
+
+    records.forEach(function (item) {
+
+        if (year && !item.date.startsWith(year)) return;
+
+        if (month) {
+
+            const m = String(month).padStart(2, "0");
+
+            if (item.date.substring(5, 7) !== m) return;
+
+        }
+
+        // 汇总（不受类型筛选影响）
+        if (item.type === "收入") incomeTotal += item.money;
+
+        else if (item.type === "支出") expenseTotal += item.money;
+
+        else if (item.type === "提现") withdrawTotal += item.money;
+
+        // 列表（受类型筛选影响）
+        if (currentFlowType !== "全部" && item.type !== currentFlowType) return;
+
+        count++;
+
+        const shortRemark = item.remark.length > 2
+            ? item.remark.substring(0, 2) + "…"
             : item.remark;
 
         tbody.innerHTML += `
@@ -1007,7 +1114,7 @@ function loadRecordPage() {
     <td>${item.date}</td>
     <td>${getTypeTag(item.type)}</td>
     <td>${item.account}</td>
-    <td>${item.money.toFixed(2)}</td>
+    <td class="${moneyColorClass(item.type)}">${item.money.toFixed(2)}</td>
     <td class="remark-cell" onclick="showRemark('${item.remark.replace(/'/g,"\\'")}')">
         ${shortRemark}
     </td>
@@ -1017,7 +1124,116 @@ function loadRecordPage() {
     </td>
 </tr>
 `;
+
     });
+
+    if (count === 0) {
+
+        tbody.innerHTML = `
+        <tr>
+            <td colspan="6">没有找到记录</td>
+        </tr>
+        `;
+
+    }
+
+    document.getElementById("recordCount").innerHTML = count + " 笔";
+
+    document.getElementById("flowIncome").innerHTML =
+        "GH₵" + incomeTotal.toFixed(2);
+
+    document.getElementById("flowExpense").innerHTML =
+        "GH₵" + expenseTotal.toFixed(2);
+
+    document.getElementById("flowWithdraw").innerHTML =
+        "GH₵" + withdrawTotal.toFixed(2);
+
+}
+
+function moneyColorClass(type) {
+
+    if (type === "收入") return "money-income";
+
+    if (type === "支出") return "money-expense";
+
+    return "money-withdraw";
+
+}
+
+// ===========================
+// 导出 CSV（Excel 可直接打开）
+// ===========================
+
+function exportCSV() {
+
+    if (records.length === 0) {
+
+        showToast("暂无数据可导出");
+
+        return;
+
+    }
+
+    const header = ["日期", "类型", "账户", "金额", "备注"];
+
+    const rows = records.map(function (item) {
+
+        return [
+            item.date,
+            item.type,
+            item.account,
+            item.money.toFixed(2),
+            item.remark
+        ];
+
+    });
+
+    const csvContent = [header].concat(rows)
+        .map(function (row) {
+
+            return row.map(function (cell) {
+
+                const s = String(cell);
+
+                return /[",\n]/.test(s)
+                    ? '"' + s.replace(/"/g, '""') + '"'
+                    : s;
+
+            }).join(",");
+
+        })
+        .join("\r\n");
+
+    const blob = new Blob(
+        ["\ufeff" + csvContent],
+        { type: "text/csv;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    const today = new Date();
+
+    a.href = url;
+
+    a.download =
+        "FinanceBook_" +
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0") +
+        ".csv";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    document.body.removeChild(a);
+
+    URL.revokeObjectURL(url);
+
+    showToast("导出成功");
+
 }
 // ===========================
 // 账本页面
@@ -1399,11 +1615,11 @@ function renderStatsList() {
     document.getElementById("statsTotal").innerHTML =
         "GH₵" + total.toFixed(2);
 
-    let html = "";
+    let items = "";
 
     categories.forEach(function (key) {
 
-        html +=
+        items +=
             '<div class="stats-item">' +
             '<span class="stats-name">' + key + '</span>' +
             '<span class="stats-money">GH₵' + map[key].toFixed(2) + '</span>' +
@@ -1411,7 +1627,16 @@ function renderStatsList() {
 
     });
 
-    listBox.innerHTML = html;
+    // 支出统计两列卡片，收入统计单列
+    if (currentStatsType === "支出") {
+
+        listBox.innerHTML = '<div class="stats-grid">' + items + '</div>';
+
+    } else {
+
+        listBox.innerHTML = items;
+
+    }
 
 }
 // ===========================
@@ -1437,6 +1662,8 @@ function editRecord(id) {
     editId = id;
 
     currentType = record.type;
+
+    document.getElementById("recordDate").value = record.date;
 
     document.getElementById("money").value = record.money;
 
@@ -2412,102 +2639,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
-
-// 导出数据
-function exportData() {
-
-    const data = {
-
-        records: records,
-        employees: employees,
-        balance: balance
-
-    };
-
-    const text = JSON.stringify(data, null, 2);
-
-    const blob = new Blob(
-        [text],
-        {
-            type: "application/json"
-        }
-    );
-
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-
-    a.href = url;
-
-    a.download = "FinanceBook_Backup.json";
-
-    a.click();
-
-    URL.revokeObjectURL(url);
-
-    showToast("导出成功");
-
-}
-
-// 导入数据
-function importData(event) {
-
-    const file = event.target.files[0];
-
-    if (!file) {
-
-        return;
-
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = function (e) {
-
-        try {
-
-            const data = JSON.parse(e.target.result);
-
-            records = data.records || [];
-
-            employees = data.employees || [];
-
-            balance = data.balance || {
-
-                cash: 0,
-                momo: 0,
-                bank: 0
-
-            };
-
-            saveData();
-
-            loadBalance();
-
-            loadStatistics();
-
-            loadHomeRecords();
-
-            loadRecordPage();
-
-            loadBookPage();
-
-            renderEmployeeCards();
-
-            showToast("导入成功");
-
-        } catch {
-
-            showToast("文件格式错误");
-
-        }
-
-    };
-
-    reader.readAsText(file);
-
-}
-
+// ===========================
 // 清空所有数据
 function clearAllData() {
 
