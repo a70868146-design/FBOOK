@@ -16,6 +16,8 @@ let balance = JSON.parse(localStorage.getItem("balance")) || {
     momo: 0,
     bank: 0
 };
+let currencySymbol =
+    localStorage.getItem("currencySymbol") || "GH₵";
 
 let currentType = "收入";
 let currentEmployee = -1;
@@ -51,6 +53,8 @@ window.onload = function () {
     renderEmployeeCards();
 
     showHomePage();
+
+    applyCurrencySymbol();
 
 };
 
@@ -396,9 +400,96 @@ function showSettingPage() {
 
     document.getElementById("settingPage").style.display = "block";
 
+    const curInput = document.getElementById("currencyInput");
+
+    if (curInput) curInput.value = currencySymbol;
+
     loadBalance();
 
     setActiveNav("navSetting");
+
+}
+
+// ===========================
+// 货币符号：一键全局修改
+// ===========================
+
+function applyCurrencySymbol() {
+
+    // 替换静态文本（初始值、标签括号）
+    const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+        null
+    );
+
+    while (walker.nextNode()) {
+
+        const node = walker.currentNode;
+
+        if (
+            node.nodeValue &&
+            node.nodeValue.indexOf("GH₵") >= 0
+        ) {
+
+            node.nodeValue =
+                node.nodeValue.split("GH₵").join(currencySymbol);
+
+        }
+
+    }
+
+    // 替换 placeholder
+    document.querySelectorAll("input, textarea").forEach(function (el) {
+
+        if (
+            el.placeholder &&
+            el.placeholder.indexOf("GH₵") >= 0
+        ) {
+
+            el.placeholder =
+                el.placeholder.split("GH₵").join(currencySymbol);
+
+        }
+
+    });
+
+}
+
+function saveCurrencySymbol() {
+
+    const input = document.getElementById("currencyInput");
+
+    const val = (input ? input.value : "").trim();
+
+    if (!val) {
+
+        showToast("请输入货币符号");
+
+        return;
+
+    }
+
+    currencySymbol = val;
+
+    localStorage.setItem("currencySymbol", val);
+
+    applyCurrencySymbol();
+
+    // 刷新全部统计视图
+    loadBalance();
+
+    loadStatistics();
+
+    loadHomeRecords();
+
+    loadRecordPage();
+
+    loadBookPage();
+
+    renderEmployeeCards();
+
+    showToast("货币符号已更新");
 
 }
 
@@ -836,7 +927,7 @@ if (bank) {
             Number(balance.momo) +
             Number(balance.bank);
 
-        total.innerHTML = "GH₵" + all.toFixed(2);
+        total.innerHTML = currencySymbol + all.toFixed(2);
 
     }
 
@@ -902,16 +993,16 @@ function loadStatistics() {
     });
 
     document.getElementById("todayIncome").innerHTML =
-        "GH₵" + todayIncome.toFixed(2);
+        currencySymbol + todayIncome.toFixed(2);
 
     document.getElementById("todayExpense").innerHTML =
-        "GH₵" + todayExpense.toFixed(2);
+        currencySymbol + todayExpense.toFixed(2);
 
     document.getElementById("monthIncome").innerHTML =
-        "GH₵" + monthIncome.toFixed(2);
+        currencySymbol + monthIncome.toFixed(2);
 
     document.getElementById("monthExpense").innerHTML =
-        "GH₵" + monthExpense.toFixed(2);
+        currencySymbol + monthExpense.toFixed(2);
 
     document.getElementById("monthCount").innerHTML =
         monthCount + " 笔";
@@ -953,7 +1044,7 @@ function loadHomeRecords() {
 
             <td>${item.account}</td>
 
-            <td>GH₵${item.money.toFixed(2)}</td>
+            <td>${currencySymbol}${item.money.toFixed(2)}</td>
 
             <td>${item.remark}</td>
 
@@ -1140,13 +1231,13 @@ function loadRecordPage() {
     document.getElementById("recordCount").innerHTML = count + " 笔";
 
     document.getElementById("flowIncome").innerHTML =
-        "GH₵" + incomeTotal.toFixed(2);
+        currencySymbol + incomeTotal.toFixed(2);
 
     document.getElementById("flowExpense").innerHTML =
-        "GH₵" + expenseTotal.toFixed(2);
+        currencySymbol + expenseTotal.toFixed(2);
 
     document.getElementById("flowWithdraw").innerHTML =
-        "GH₵" + withdrawTotal.toFixed(2);
+        currencySymbol + withdrawTotal.toFixed(2);
 
 }
 
@@ -1375,7 +1466,7 @@ function filterBook() {
 
     <td>${item.account}</td>
 
-    <td>GH₵${item.money.toFixed(2)}</td>
+    <td>${currencySymbol}${item.money.toFixed(2)}</td>
 
     <td
         class="remark-cell"
@@ -1416,7 +1507,7 @@ function filterBook() {
     document.getElementById("bookCount").innerHTML = count;
 
     document.getElementById("bookTotal").innerHTML =
-        "GH₵" + total.toFixed(2);
+        currencySymbol + total.toFixed(2);
 
 }
 // ===========================
@@ -1613,7 +1704,7 @@ function renderStatsList() {
     document.getElementById("statsCount").innerHTML = categories.length;
 
     document.getElementById("statsTotal").innerHTML =
-        "GH₵" + total.toFixed(2);
+        currencySymbol + total.toFixed(2);
 
     let items = "";
 
@@ -1622,7 +1713,7 @@ function renderStatsList() {
         items +=
             '<div class="stats-item">' +
             '<span class="stats-name">' + key + '</span>' +
-            '<span class="stats-money">GH₵' + map[key].toFixed(2) + '</span>' +
+            '<span class="stats-money">' + currencySymbol + map[key].toFixed(2) + '</span>' +
             '</div>';
 
     });
@@ -2191,7 +2282,7 @@ box.innerHTML = `
 
     <div class="salary-pay">
         <h3>💰 应付工资</h3>
-        <h2>GH₵ ${payable.toFixed(2)}</h2>
+        <h2>${currencySymbol} ${payable.toFixed(2)}</h2>
     </div>
 
     <section class="card-box employee-card-box">
@@ -2241,7 +2332,7 @@ ${
     : emp.advance.map(function(item, index){
         return `
         <div class="leave-item">
-            <span>${item.date} GH₵:${item.money}</span>
+            <span>${item.date} ${currencySymbol}:${item.money}</span>
             <button class="leave-delete" onclick="deleteAdvance(${index})">✖</button>
         </div>
         `;
@@ -2250,7 +2341,7 @@ ${
 </div>
 
 <div class="total-text">
-    合计预支：GH₵${advanceTotal.toFixed(2)}
+    合计预支：${currencySymbol}${advanceTotal.toFixed(2)}
 </div>
     <hr>
 
@@ -2283,7 +2374,7 @@ ${item.qty}件
 
 &nbsp;
 
-GH₵${(item.qty * (item.price || 0)).toFixed(2)}
+${currencySymbol}${(item.qty * (item.price || 0)).toFixed(2)}
 
 </span>
 
@@ -2316,7 +2407,7 @@ ${emp.performance.reduce((a,b)=>a+b.qty,0)}
 
 合计提成：
 
-GH₵${emp.performance.reduce((a,b)=>a+(b.qty*(b.price||0)),0).toFixed(2)}
+${currencySymbol}${emp.performance.reduce((a,b)=>a+(b.qty*(b.price||0)),0).toFixed(2)}
 
 </div>
 
@@ -2825,7 +2916,7 @@ function filterSalaryRecords() {
                 
                 <div class="salary-total">
                     <div>🧾 应付工资</div>
-                    <div class="salary-amount">GH₵${(item.amount || 0).toFixed(2)}</div>
+                    <div class="salary-amount">${currencySymbol}${(item.amount || 0).toFixed(2)}</div>
                 </div>
                 
                 <div class="salary-actions">
